@@ -100,6 +100,24 @@ class AuthProvider with ChangeNotifier {
     }
   }
 
+  Future<void> loadDoctorProfile() async {
+  _isLoading = true;
+  notifyListeners();
+
+  try {
+    final profile = await AuthService.getDoctorProfile();
+    _userData = profile;
+    notifyListeners();
+  } catch (e) {
+    if (kDebugMode) {
+      print('Erreur chargement profil: $e');
+    }
+  } finally {
+    _isLoading = false;
+    notifyListeners();
+  }
+}
+
   // Déconnexion
   Future<void> logout() async {
     _isLoading = true;

@@ -1,34 +1,46 @@
 import 'package:flutter/material.dart';
+import 'package:medical_record_app/services/patient_service.dart';
+import 'package:medical_record_app/models/patient.dart';
 
 class SearchPatientPage extends StatefulWidget {
   const SearchPatientPage({super.key});
 
   @override
-  _SearchPatientPageState createState() => _SearchPatientPageState();
+  State<SearchPatientPage> createState() => _SearchPatientPageState();
 }
 
 class _SearchPatientPageState extends State<SearchPatientPage> {
   final _searchController = TextEditingController();
-  List<Map<String, dynamic>> _searchResults = [];
-  List<Map<String, dynamic>> _allPatients = [
-    {'name': 'Jean Martin', 'code': 'AB123CDE', 'birthDate': '15/05/1980'},
-    {'name': 'Marie Curie', 'code': 'XY987ZWT', 'birthDate': '07/11/1992'},
-    // ... autres patients
-  ];
+  List<Patient> _searchResults = [];
+  bool _isSearching = false;
+  String? _error;
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Colors.grey.shade50,
       appBar: AppBar(
-        title: Text('Rechercher un patient'),
-        actions: [
-          IconButton(
-            icon: Icon(Icons.fingerprint),
-            onPressed: () {
-              Navigator.pushNamed(context, '/fingerprint_scanner');
-            },
+        backgroundColor: Colors.white,
+        elevation: 0,
+        leading: IconButton(
+          icon: Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: Colors.grey.shade100,
+              shape: BoxShape.circle,
+            ),
+            child: const Icon(Icons.arrow_back_rounded, color: Colors.black),
           ),
-        ],
+          onPressed: () => Navigator.pop(context),
+        ),
+        title: Text(
+          'Rechercher un patient',
+          style: TextStyle(
+            fontSize: 20,
+            fontWeight: FontWeight.w700,
+            color: Colors.blue.shade900,
+          ),
+        ),
       ),
       body: Column(
         children: [
@@ -38,45 +50,60 @@ class _SearchPatientPageState extends State<SearchPatientPage> {
               controller: _searchController,
               decoration: InputDecoration(
                 hintText: 'Nom, prénom ou code patient...',
-                prefixIcon: Icon(Icons.search),
+                prefixIcon: const Icon(Icons.search_rounded),
+                suffixIcon: _isSearching
+                    ? const Padding(
+                        padding: EdgeInsets.all(12),
+                        child: SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        ),
+                      )
+                    : null,
+                filled: true,
+                fillColor: Colors.white,
                 border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(10),
+                  borderRadius: BorderRadius.circular(12),
+                  borderSide: BorderSide.none,
+                ),
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 16,
                 ),
               ),
               onChanged: _onSearchChanged,
             ),
           ),
+          
+          if (_error != null)
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: Colors.red.shade50,
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Row(
+                  children: [
+                    const Icon(Icons.error_rounded, color: Colors.red),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        _error!,
+                        style: const TextStyle(color: Colors.red),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          
           Expanded(
             child: _searchResults.isEmpty && _searchController.text.isEmpty
                 ? _buildEmptyState()
-                : ListView.builder(
-                    itemCount: _searchResults.length,
-                    itemBuilder: (context, index) {
-                      final patient = _searchResults[index];
-                      return Card(
-                        margin: EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                        child: ListTile(
-                          leading: CircleAvatar(child: Icon(Icons.person)),
-                          title: Text(patient['name']),
-                          subtitle: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text('Code: ${patient['code']}'),
-                              Text('Naissance: ${patient['birthDate']}'),
-                            ],
-                          ),
-                          trailing: Icon(Icons.arrow_forward_ios, size: 16),
-                          onTap: () {
-                            Navigator.pushNamed(
-                              context, 
-                              '/medical_record_detail',
-                              arguments: patient
-                            );
-                          },
-                        ),
-                      );
-                    },
-                  ),
+                : _buildResultsList(),
           ),
         ],
       ),
@@ -87,40 +114,145 @@ class _SearchPatientPageState extends State<SearchPatientPage> {
     return Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
-        Icon(Icons.search, size: 100, color: Colors.grey[300]),
-        SizedBox(height: 20),
+        Icon(
+          Icons.search_rounded,
+          size: 100,
+          color: Colors.grey.shade300,
+        ),
+        const SizedBox(height: 20),
         Text(
           'Rechercher un patient',
-          style: TextStyle(fontSize: 20, color: Colors.grey),
+          style: TextStyle(
+            fontSize: 20,
+            color: Colors.grey.shade600,
+          ),
         ),
-        SizedBox(height: 10),
+        const SizedBox(height: 10),
         Text(
           'Entrez un nom, prénom ou code patient',
-          style: TextStyle(color: Colors.grey),
-        ),
-        SizedBox(height: 30),
-        ElevatedButton.icon(
-          onPressed: () {
-            Navigator.pushNamed(context, '/fingerprint_scanner');
-          },
-          icon: Icon(Icons.fingerprint),
-          label: Text('Scanner empreinte digitale'),
+          style: TextStyle(color: Colors.grey.shade500),
         ),
       ],
     );
   }
 
-  void _onSearchChanged(String query) {
-    setState(() {
-      if (query.isEmpty) {
+  Widget _buildResultsList() {
+    return ListView.builder(
+      padding: const EdgeInsets.all(20),
+      itemCount: _searchResults.length,
+      itemBuilder: (context, index) {
+        final patient = _searchResults[index];
+        return Container(
+          margin: const EdgeInsets.only(bottom: 12),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(12),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.05),
+                blurRadius: 5,
+                spreadRadius: 1,
+              ),
+            ],
+          ),
+          child: ListTile(
+            leading: CircleAvatar(
+              backgroundColor: _getColorFromName(patient.fullName),
+              child: Text(
+                _getInitials(patient.fullName),
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+            title: Text(
+              patient.fullName,
+              style: const TextStyle(
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            subtitle: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const SizedBox(height: 4),
+                if (patient.uniqueCode.isNotEmpty)
+                  Text('Code: ${patient.uniqueCode}'),
+                if (patient.dateOfBirth != null)
+                  Text('Naissance: ${patient.dateOfBirth}'),
+              ],
+            ),
+            trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 16),
+            onTap: () {
+              Navigator.pushNamed(
+                context,
+                '/patient_record',
+                arguments: patient,
+              );
+            },
+          ),
+        );
+      },
+    );
+  }
+
+  void _onSearchChanged(String query) async {
+    print('=== Recherche: "$query" ===');
+    
+    if (query.isEmpty) {
+      setState(() {
         _searchResults = [];
-      } else {
-        _searchResults = _allPatients
-            .where((patient) =>
-                patient['name'].toLowerCase().contains(query.toLowerCase()) ||
-                patient['code'].toLowerCase().contains(query.toLowerCase()))
-            .toList();
-      }
+        _error = null;
+      });
+      return;
+    }
+
+    setState(() {
+      _isSearching = true;
+      _error = null;
     });
+
+    try {
+      print('Appel de PatientService.searchPatientByName...');
+      final results = await PatientService.searchPatientByName(query);
+      print('Résultats reçus: ${results.length} patients');
+      
+      setState(() {
+        _searchResults = results;
+      });
+    } catch (e) {
+      print('=== ERREUR recherche ===');
+      print('Erreur: $e');
+      print('Type: ${e.runtimeType}');
+      
+      setState(() {
+        _error = 'Erreur lors de la recherche: ${e.toString()}';
+        _searchResults = [];
+      });
+    } finally {
+      setState(() => _isSearching = false);
+    }
+  }
+
+  String _getInitials(String fullName) {
+    final parts = fullName.split(' ');
+    if (parts.length >= 2) {
+      return '${parts[0][0]}${parts[1][0]}'.toUpperCase();
+    }
+    return fullName.substring(0, 2).toUpperCase();
+  }
+
+  Color _getColorFromName(String name) {
+    final colors = [
+      Colors.blue,
+      Colors.purple,
+      Colors.green,
+      Colors.orange,
+      Colors.teal,
+      Colors.pink,
+      Colors.indigo,
+    ];
+    final index = name.length % colors.length;
+    return colors[index];
   }
 }

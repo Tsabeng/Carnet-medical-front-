@@ -1,5 +1,8 @@
 import 'dart:math';
 import 'package:flutter/material.dart';
+import 'package:medical_record_app/services/patient_service.dart';
+import 'package:image_picker/image_picker.dart';
+import 'dart:io';
 
 class CreatePatientPage extends StatefulWidget {
   const CreatePatientPage({super.key});
@@ -14,6 +17,8 @@ class _CreatePatientPageState extends State<CreatePatientPage> {
   final _lastNameController = TextEditingController();
   final _birthDateController = TextEditingController();
   final _phoneController = TextEditingController();
+  final _emailController = TextEditingController(); // AJOUTÉ
+  final _emergencyController = TextEditingController(); // AJOUTÉ
   final _addressController = TextEditingController();
   final _bloodGroupController = TextEditingController();
   final _allergiesController = TextEditingController();
@@ -21,6 +26,9 @@ class _CreatePatientPageState extends State<CreatePatientPage> {
   String? _selectedGender;
   String _generatedCode = '';
   bool _isGenerating = false;
+  bool _isSaving = false; // AJOUTÉ
+  File? _fingerprintImage;
+  bool _hasFingerprintImage = false;
 
   @override
   void initState() {
@@ -85,7 +93,7 @@ class _CreatePatientPageState extends State<CreatePatientPage> {
                 color: Colors.blue.shade700,
               ),
             ),
-            onPressed: _createPatient,
+            onPressed: _isSaving ? null : _createPatient,
           ),
         ],
       ),
@@ -336,6 +344,23 @@ class _CreatePatientPageState extends State<CreatePatientPage> {
                         ),
                         const SizedBox(height: 20),
                         
+                        // Email
+                        _buildTextField(
+                          controller: _emailController,
+                          label: 'Email',
+                          icon: Icons.email_rounded,
+                          keyboardType: TextInputType.emailAddress,
+                        ),
+                        const SizedBox(height: 20),
+                        
+                        // Contact d'urgence
+                        _buildTextField(
+                          controller: _emergencyController,
+                          label: 'Contact d\'urgence',
+                          icon: Icons.emergency_rounded,
+                        ),
+                        const SizedBox(height: 20),
+                        
                         // Adresse
                         _buildTextField(
                           controller: _addressController,
@@ -372,7 +397,7 @@ class _CreatePatientPageState extends State<CreatePatientPage> {
               ),
               const SizedBox(height: 24),
               
-              // Empreinte digitale
+              // Optionnel : Informations médicales supplémentaires
               Container(
                 decoration: BoxDecoration(
                   color: Colors.white,
@@ -395,18 +420,18 @@ class _CreatePatientPageState extends State<CreatePatientPage> {
                           Container(
                             padding: const EdgeInsets.all(10),
                             decoration: BoxDecoration(
-                              color: Colors.orange.shade50,
+                              color: Colors.red.shade50,
                               shape: BoxShape.circle,
                             ),
                             child: Icon(
-                              Icons.fingerprint_rounded,
-                              color: Colors.orange.shade700,
+                              Icons.medical_services_rounded,
+                              color: Colors.red.shade700,
                             ),
                           ),
                           const SizedBox(width: 12),
                           Expanded(
                             child: Text(
-                              'Identification biométrique',
+                              'Informations médicales',
                               style: TextStyle(
                                 fontSize: 18,
                                 fontWeight: FontWeight.w700,
@@ -418,53 +443,14 @@ class _CreatePatientPageState extends State<CreatePatientPage> {
                       ),
                       const SizedBox(height: 12),
                       Text(
-                        'Scanner l\'empreinte digitale pour une identification rapide en cas d\'urgence',
+                        'Ces informations sont facultatives mais importantes pour les urgences',
                         style: TextStyle(
                           fontSize: 14,
                           color: Colors.grey.shade600,
                         ),
                       ),
                       const SizedBox(height: 20),
-                      Container(
-                        width: double.infinity,
-                        height: 150,
-                        decoration: BoxDecoration(
-                          color: Colors.orange.shade50,
-                          borderRadius: BorderRadius.circular(16),
-                          border: Border.all(
-                            color: Colors.orange.shade200,
-                            width: 2,
-                            style: BorderStyle.solid,
-                          ),
-                        ),
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Container(
-                              width: 70,
-                              height: 70,
-                              decoration: BoxDecoration(
-                                color: Colors.orange.shade100,
-                                shape: BoxShape.circle,
-                              ),
-                              child: Icon(
-                                Icons.fingerprint_rounded,
-                                size: 40,
-                                color: Colors.orange.shade700,
-                              ),
-                            ),
-                            const SizedBox(height: 16),
-                            Text(
-                              'Appuyer pour scanner',
-                              style: TextStyle(
-                                fontSize: 16,
-                                fontWeight: FontWeight.w600,
-                                color: Colors.orange.shade700,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
+                      // Vous pouvez ajouter d'autres champs médicaux ici
                     ],
                   ),
                 ),
@@ -476,7 +462,7 @@ class _CreatePatientPageState extends State<CreatePatientPage> {
                 width: double.infinity,
                 height: 56,
                 child: ElevatedButton(
-                  onPressed: _createPatient,
+                  onPressed: _isSaving ? null : _createPatient,
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.blue.shade700,
                     foregroundColor: Colors.white,
@@ -486,20 +472,29 @@ class _CreatePatientPageState extends State<CreatePatientPage> {
                     elevation: 5,
                     shadowColor: Colors.blue.withOpacity(0.3),
                   ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      const Icon(Icons.add_circle_rounded),
-                      const SizedBox(width: 12),
-                      Text(
-                        'Créer le carnet médical',
-                        style: TextStyle(
-                          fontSize: 18,
-                          fontWeight: FontWeight.w600,
+                  child: _isSaving
+                      ? const SizedBox(
+                          width: 20,
+                          height: 20,
+                          child: CircularProgressIndicator(
+                            strokeWidth: 2,
+                            color: Colors.white,
+                          ),
+                        )
+                      : Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            const Icon(Icons.add_circle_rounded),
+                            const SizedBox(width: 12),
+                            Text(
+                              'Créer le carnet médical',
+                              style: TextStyle(
+                                fontSize: 18,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ],
                         ),
-                      ),
-                    ],
-                  ),
                 ),
               ),
               const SizedBox(height: 40),
@@ -704,109 +699,244 @@ class _CreatePatientPageState extends State<CreatePatientPage> {
     }
   }
 
-  void _createPatient() {
+  void _createPatient() async {
     if (_formKey.currentState!.validate()) {
-      showDialog(
-        context: context,
-        builder: (context) => AlertDialog(
-          backgroundColor: Colors.white,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
-          ),
-          title: Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: Colors.green.shade50,
-                  shape: BoxShape.circle,
-                ),
-                child: Icon(
-                  Icons.check_circle_rounded,
-                  color: Colors.green.shade700,
-                ),
+      setState(() => _isSaving = true);
+      
+      try {
+        final response = await PatientService.createPatient(
+          fullName: '${_firstNameController.text} ${_lastNameController.text}',
+          dateOfBirth: _birthDateController.text,
+          gender: _selectedGender,
+          phoneNumber: _phoneController.text,
+          email: _emailController.text.isEmpty ? null : _emailController.text,
+          emergencyContact: _emergencyController.text.isEmpty ? null : _emergencyController.text,
+          address: _addressController.text.isEmpty ? null : _addressController.text,
+          bloodGroup: _bloodGroupController.text.isEmpty ? null : _bloodGroupController.text,
+          allergies: _allergiesController.text.isEmpty ? null : _allergiesController.text,
+        );
+
+        // Récupérer le code réel depuis la réponse
+        final patientCode = response['patient']?['unique_code'] ?? _generatedCode;
+        final recordCode = response['medical_record']?['record_code'];
+        
+        _showSuccessDialog(patientCode, recordCode);
+      } catch (e) {
+        _showErrorDialog(e.toString());
+      } finally {
+        setState(() => _isSaving = false);
+      }
+    }
+  }
+
+  void _showSuccessDialog(String patientCode, String? recordCode) {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (context) => AlertDialog(
+        backgroundColor: Colors.white,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+        ),
+        title: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: Colors.green.shade50,
+                shape: BoxShape.circle,
               ),
-              const SizedBox(width: 12),
-              Text(
-                'Patient créé',
-                style: TextStyle(
-                  fontSize: 20,
-                  fontWeight: FontWeight.w700,
-                  color: Colors.blue.shade900,
-                ),
-              ),
-            ],
-          ),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                'Le carnet médical a été créé avec succès',
-                style: TextStyle(
-                  fontSize: 16,
-                  color: Colors.grey.shade600,
-                ),
-              ),
-              const SizedBox(height: 20),
-              Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: Colors.blue.shade50,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Column(
-                  children: [
-                    Text(
-                      'Code patient',
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                        color: Colors.grey.shade700,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      _generatedCode,
-                      style: TextStyle(
-                        fontSize: 24,
-                        fontWeight: FontWeight.w800,
-                        color: Colors.blue.shade700,
-                        letterSpacing: 2,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: Text(
-                'Copier le code',
-                style: TextStyle(
-                  color: Colors.grey.shade600,
-                  fontWeight: FontWeight.w600,
-                ),
+              child: Icon(
+                Icons.check_circle_rounded,
+                color: Colors.green.shade700,
               ),
             ),
-            ElevatedButton(
-              onPressed: () {
-                Navigator.pop(context); // Fermer dialog
-                Navigator.pop(context); // Retour dashboard
-              },
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.blue.shade700,
-                foregroundColor: Colors.white,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(12),
-                ),
+            const SizedBox(width: 12),
+            Text(
+              'Patient créé',
+              style: TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.w700,
+                color: Colors.blue.shade900,
               ),
-              child: const Text('Terminer'),
             ),
           ],
         ),
-      );
-    }
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              'Le carnet médical a été créé avec succès',
+              style: TextStyle(
+                fontSize: 16,
+                color: Colors.grey.shade600,
+              ),
+            ),
+            const SizedBox(height: 20),
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: Colors.blue.shade50,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Column(
+                children: [
+                  Text(
+                    'Code patient',
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.grey.shade700,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    patientCode,
+                    style: TextStyle(
+                      fontSize: 24,
+                      fontWeight: FontWeight.w800,
+                      color: Colors.blue.shade700,
+                      letterSpacing: 2,
+                    ),
+                  ),
+                  if (recordCode != null)
+                    Column(
+                      children: [
+                        const SizedBox(height: 16),
+                        Text(
+                          'Code du carnet médical',
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.grey.shade700,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          recordCode,
+                          style: TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.w700,
+                            color: Colors.teal.shade700,
+                          ),
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          'À donner au patient pour accéder à son dossier',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: Colors.grey.shade600,
+                          ),
+                          textAlign: TextAlign.center,
+                        ),
+                      ],
+                    ),
+                ],
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () {
+              // Copier le code
+              // ScaffoldMessenger.of(context).showSnackBar(
+              //   const SnackBar(content: Text('Code copié')),
+              // );
+            },
+            child: Text(
+              'Copier le code',
+              style: TextStyle(
+                color: Colors.grey.shade600,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              Navigator.pop(context); // Fermer dialog
+              Navigator.pop(context); // Retour dashboard
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.blue.shade700,
+              foregroundColor: Colors.white,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ),
+            child: const Text('Terminer'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showErrorDialog(String error) {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: Colors.white,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+        ),
+        title: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: Colors.red.shade50,
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                Icons.error_rounded,
+                color: Colors.red.shade700,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Text(
+              'Erreur',
+              style: TextStyle(
+                fontSize: 20,
+                fontWeight: FontWeight.w700,
+                color: Colors.blue.shade900,
+              ),
+            ),
+          ],
+        ),
+        content: Text(
+          'Erreur lors de la création du patient: $error',
+          style: TextStyle(
+            color: Colors.grey.shade600,
+          ),
+        ),
+        actions: [
+          ElevatedButton(
+            onPressed: () => Navigator.pop(context),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.blue.shade700,
+              foregroundColor: Colors.white,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ),
+            child: const Text('OK'),
+          ),
+        ],
+      ),
+    );
+  }
+
+  @override
+  void dispose() {
+    _firstNameController.dispose();
+    _lastNameController.dispose();
+    _birthDateController.dispose();
+    _phoneController.dispose();
+    _emailController.dispose();
+    _emergencyController.dispose();
+    _addressController.dispose();
+    _bloodGroupController.dispose();
+    _allergiesController.dispose();
+    super.dispose();
   }
 }

@@ -97,6 +97,20 @@ class AuthService {
     }
   }
 
+static Future<Map<String, dynamic>> getDoctorProfile() async {
+  try {
+    final response = await ApiService.get('doctors/profile');
+    if (response['doctor'] != null) {
+      // Mettre à jour les données dans le stockage
+      await StorageService.saveUserData(response['doctor'] as Map<String, dynamic>);
+      return response['doctor'] as Map<String, dynamic>;
+    }
+    throw Exception('Aucun profil trouvé');
+  } catch (e) {
+    rethrow;
+  }
+}  
+
   // Vérifier la validité du token
   static Future<bool> validateToken() async {
     try {

@@ -3,7 +3,7 @@ import 'package:http/http.dart' as http;
 import 'package:flutter/foundation.dart';
 
 class ApiService {
-  static const String baseUrl = 'https://e-carnet-backend.onrender.com/api'; // Changez selon votre configuration
+  static const String baseUrl = 'https://e-carnet-backend.onrender.com/api'; 
   static String? _token;
 
   // Modifier pour accepter String?

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:medical_record_app/services/patient_service.dart';
 import 'package:medical_record_app/models/patient.dart';
+import 'dart:ui';
 
 class SearchPatientPage extends StatefulWidget {
   const SearchPatientPage({super.key});
@@ -18,92 +19,167 @@ class _SearchPatientPageState extends State<SearchPatientPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.grey.shade50,
+      backgroundColor: Color(0xFFF8FAFC),
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: Colors.white.withOpacity(0.95),
         elevation: 0,
         leading: IconButton(
           icon: Container(
-            padding: const EdgeInsets.all(8),
+            padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-              color: Colors.grey.shade100,
+              color: Colors.white.withOpacity(0.8),
               shape: BoxShape.circle,
+              border: Border.all(
+                color: Colors.white.withOpacity(0.3),
+              ),
             ),
-            child: const Icon(Icons.arrow_back_rounded, color: Colors.black),
+            child: const Icon(Icons.arrow_back_rounded, color: Color(0xFF4B5563)),
           ),
           onPressed: () => Navigator.pop(context),
         ),
-        title: Text(
-          'Rechercher un patient',
-          style: TextStyle(
-            fontSize: 20,
-            fontWeight: FontWeight.w700,
-            color: Colors.blue.shade900,
+        title: ShaderMask(
+          shaderCallback: (bounds) {
+            return LinearGradient(
+              colors: [
+                Color(0xFF6366F1),
+                Color(0xFFEC4899),
+              ],
+            ).createShader(bounds);
+          },
+          child: Text(
+            'Search Patient',
+            style: TextStyle(
+              fontSize: 20,
+              fontWeight: FontWeight.w700,
+            ),
           ),
         ),
       ),
-      body: Column(
+      body: Stack(
         children: [
-          Padding(
-            padding: const EdgeInsets.all(20),
-            child: TextField(
-              controller: _searchController,
-              decoration: InputDecoration(
-                hintText: 'Nom, prénom ou code patient...',
-                prefixIcon: const Icon(Icons.search_rounded),
-                suffixIcon: _isSearching
-                    ? const Padding(
-                        padding: EdgeInsets.all(12),
-                        child: SizedBox(
-                          width: 20,
-                          height: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        ),
-                      )
-                    : null,
-                filled: true,
-                fillColor: Colors.white,
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide.none,
-                ),
-                contentPadding: const EdgeInsets.symmetric(
-                  horizontal: 20,
-                  vertical: 16,
-                ),
-              ),
-              onChanged: _onSearchChanged,
-            ),
-          ),
+          // Background elements
+          ..._buildBackgroundElements(),
           
-          if (_error != null)
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: Colors.red.shade50,
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Row(
-                  children: [
-                    const Icon(Icons.error_rounded, color: Colors.red),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: Text(
-                        _error!,
-                        style: const TextStyle(color: Colors.red),
+          Column(
+            children: [
+              // Search bar
+              Padding(
+                padding: const EdgeInsets.all(20),
+                child: Container(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(20),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Colors.black.withOpacity(0.1),
+                        blurRadius: 30,
+                        spreadRadius: 5,
+                      ),
+                    ],
+                  ),
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(20),
+                    child: BackdropFilter(
+                      filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: Colors.white.withOpacity(0.7),
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(
+                            color: Colors.white.withOpacity(0.3),
+                            width: 1,
+                          ),
+                        ),
+                        child: TextField(
+                          controller: _searchController,
+                          decoration: InputDecoration(
+                            hintText: 'Name, surname or patient code...',
+                            hintStyle: TextStyle(color: Color(0xFF9CA3AF)),
+                            prefixIcon: Container(
+                              margin: EdgeInsets.only(right: 12),
+                              padding: const EdgeInsets.all(12),
+                              child: const Icon(Icons.search_rounded),
+                            ),
+                            suffixIcon: _isSearching
+                                ? Padding(
+                                    padding: const EdgeInsets.all(12),
+                                    child: SizedBox(
+                                      width: 20,
+                                      height: 20,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                        color: Color(0xFF6366F1),
+                                      ),
+                                    ),
+                                  )
+                                : null,
+                            border: InputBorder.none,
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 20,
+                              vertical: 18,
+                            ),
+                          ),
+                          onChanged: _onSearchChanged,
+                        ),
                       ),
                     ),
-                  ],
+                  ),
                 ),
               ),
-            ),
-          
-          Expanded(
-            child: _searchResults.isEmpty && _searchController.text.isEmpty
-                ? _buildEmptyState()
-                : _buildResultsList(),
+              
+              // Error message
+              if (_error != null)
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20),
+                  child: Container(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(16),
+                      boxShadow: [
+                        BoxShadow(
+                          color: Colors.black.withOpacity(0.1),
+                          blurRadius: 20,
+                          spreadRadius: 5,
+                        ),
+                      ],
+                    ),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(16),
+                      child: BackdropFilter(
+                        filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+                        child: Container(
+                          decoration: BoxDecoration(
+                            color: Color(0xFFFEF2F2).withOpacity(0.8),
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(
+                              color: Color(0xFFFECACA).withOpacity(0.5),
+                              width: 1,
+                            ),
+                          ),
+                          padding: const EdgeInsets.all(16),
+                          child: Row(
+                            children: [
+                              Icon(Icons.error_rounded, color: Color(0xFFDC2626)),
+                              const SizedBox(width: 12),
+                              Expanded(
+                                child: Text(
+                                  _error!,
+                                  style: TextStyle(color: Color(0xFFDC2626)),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              
+              // Results
+              Expanded(
+                child: _searchResults.isEmpty && _searchController.text.isEmpty
+                    ? _buildEmptyState()
+                    : _buildResultsList(),
+              ),
+            ],
           ),
         ],
       ),
@@ -111,28 +187,42 @@ class _SearchPatientPageState extends State<SearchPatientPage> {
   }
 
   Widget _buildEmptyState() {
-    return Column(
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        Icon(
-          Icons.search_rounded,
-          size: 100,
-          color: Colors.grey.shade300,
-        ),
-        const SizedBox(height: 20),
-        Text(
-          'Rechercher un patient',
-          style: TextStyle(
-            fontSize: 20,
-            color: Colors.grey.shade600,
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Container(
+            padding: const EdgeInsets.all(30),
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [
+                  Color(0xFFF3F4F6).withOpacity(0.5),
+                  Color(0xFFE5E7EB).withOpacity(0.5),
+                ],
+              ),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(
+              Icons.search_rounded,
+              size: 80,
+              color: Color(0xFF9CA3AF),
+            ),
           ),
-        ),
-        const SizedBox(height: 10),
-        Text(
-          'Entrez un nom, prénom ou code patient',
-          style: TextStyle(color: Colors.grey.shade500),
-        ),
-      ],
+          const SizedBox(height: 20),
+          Text(
+            'Search for a patient',
+            style: TextStyle(
+              fontSize: 20,
+              color: Color(0xFF6B7280),
+            ),
+          ),
+          const SizedBox(height: 10),
+          Text(
+            'Enter a name, surname or patient code',
+            style: TextStyle(color: Color(0xFF9CA3AF)),
+          ),
+        ],
+      ),
     );
   }
 
@@ -145,60 +235,129 @@ class _SearchPatientPageState extends State<SearchPatientPage> {
         return Container(
           margin: const EdgeInsets.only(bottom: 12),
           decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(20),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(0.05),
-                blurRadius: 5,
-                spreadRadius: 1,
+                color: Colors.black.withOpacity(0.1),
+                blurRadius: 20,
+                spreadRadius: 5,
               ),
             ],
           ),
-          child: ListTile(
-            leading: CircleAvatar(
-              backgroundColor: _getColorFromName(patient.fullName),
-              child: Text(
-                _getInitials(patient.fullName),
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.bold,
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(20),
+            child: BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+              child: Container(
+                decoration: BoxDecoration(
+                  color: Colors.white.withOpacity(0.7),
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(
+                    color: Colors.white.withOpacity(0.3),
+                    width: 1,
+                  ),
+                ),
+                child: ListTile(
+                  leading: CircleAvatar(
+                    backgroundColor: _getColorFromName(patient.fullName),
+                    child: Text(
+                      _getInitials(patient.fullName),
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                  title: Text(
+                    patient.fullName,
+                    style: const TextStyle(
+                      fontWeight: FontWeight.w600,
+                      color: Color(0xFF374151),
+                    ),
+                  ),
+                  subtitle: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const SizedBox(height: 4),
+                      if (patient.uniqueCode.isNotEmpty)
+                        Text('Code: ${patient.uniqueCode}',
+                          style: TextStyle(color: Color(0xFF6B7280))),
+                      if (patient.dateOfBirth != null)
+                        Text('Birth: ${patient.dateOfBirth}',
+                          style: TextStyle(color: Color(0xFF6B7280))),
+                    ],
+                  ),
+                  trailing: Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withOpacity(0.8),
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: Colors.white.withOpacity(0.3),
+                      ),
+                    ),
+                    child: const Icon(
+                      Icons.arrow_forward_ios_rounded,
+                      size: 16,
+                      color: Color(0xFF9CA3AF),
+                    ),
+                  ),
+                  onTap: () {
+                    Navigator.pushNamed(
+                      context,
+                      '/patient_record',
+                      arguments: patient,
+                    );
+                  },
                 ),
               ),
             ),
-            title: Text(
-              patient.fullName,
-              style: const TextStyle(
-                fontWeight: FontWeight.w600,
-              ),
-            ),
-            subtitle: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const SizedBox(height: 4),
-                if (patient.uniqueCode.isNotEmpty)
-                  Text('Code: ${patient.uniqueCode}'),
-                if (patient.dateOfBirth != null)
-                  Text('Naissance: ${patient.dateOfBirth}'),
-              ],
-            ),
-            trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 16),
-            onTap: () {
-              Navigator.pushNamed(
-                context,
-                '/patient_record',
-                arguments: patient,
-              );
-            },
           ),
         );
       },
     );
   }
 
+  List<Widget> _buildBackgroundElements() {
+    return [
+      Positioned(
+        top: 100,
+        right: -50,
+        child: Container(
+          width: 150,
+          height: 150,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            gradient: RadialGradient(
+              colors: [
+                Color(0xFFEC4899).withOpacity(0.1),
+                Colors.transparent,
+              ],
+            ),
+          ),
+        ),
+      ),
+      Positioned(
+        bottom: 100,
+        left: -50,
+        child: Container(
+          width: 200,
+          height: 200,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            gradient: RadialGradient(
+              colors: [
+                Color(0xFF6366F1).withOpacity(0.1),
+                Colors.transparent,
+              ],
+            ),
+          ),
+        ),
+      ),
+    ];
+  }
+
   void _onSearchChanged(String query) async {
-    print('=== Recherche: "$query" ===');
-    
     if (query.isEmpty) {
       setState(() {
         _searchResults = [];
@@ -213,20 +372,13 @@ class _SearchPatientPageState extends State<SearchPatientPage> {
     });
 
     try {
-      print('Appel de PatientService.searchPatientByName...');
       final results = await PatientService.searchPatientByName(query);
-      print('Résultats reçus: ${results.length} patients');
-      
       setState(() {
         _searchResults = results;
       });
     } catch (e) {
-      print('=== ERREUR recherche ===');
-      print('Erreur: $e');
-      print('Type: ${e.runtimeType}');
-      
       setState(() {
-        _error = 'Erreur lors de la recherche: ${e.toString()}';
+        _error = 'Search error: ${e.toString()}';
         _searchResults = [];
       });
     } finally {
@@ -244,13 +396,12 @@ class _SearchPatientPageState extends State<SearchPatientPage> {
 
   Color _getColorFromName(String name) {
     final colors = [
-      Colors.blue,
-      Colors.purple,
-      Colors.green,
-      Colors.orange,
-      Colors.teal,
-      Colors.pink,
-      Colors.indigo,
+      Color(0xFF6366F1),
+      Color(0xFF8B5CF6),
+      Color(0xFF10B981),
+      Color(0xFFF59E0B),
+      Color(0xFFEC4899),
+      Color(0xFF3B82F6),
     ];
     final index = name.length % colors.length;
     return colors[index];

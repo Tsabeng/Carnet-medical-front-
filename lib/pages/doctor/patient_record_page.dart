@@ -1,7 +1,7 @@
-// lib/pages/doctor/patient_record_page.dart
 import 'package:flutter/material.dart';
 import 'package:medical_record_app/models/patient.dart';
 import 'package:medical_record_app/services/medical_record_service.dart';
+import 'dart:ui';
 
 class PatientRecordPage extends StatefulWidget {
   final Patient patient;
@@ -16,7 +16,6 @@ class _PatientRecordPageState extends State<PatientRecordPage> {
   Map<String, dynamic>? _medicalRecord;
   List<dynamic> _consultations = [];
   bool _isLoading = false;
-  bool _showAddForm = false;
 
   @override
   void initState() {
@@ -28,11 +27,8 @@ class _PatientRecordPageState extends State<PatientRecordPage> {
     setState(() => _isLoading = true);
     
     try {
-      // Si le patient a un code de dossier, on peut le chercher
-      // Pour l'instant, chargeons les données du docteur
       final records = await MedicalRecordService.getDoctorMedicalRecords();
       
-      // Trouver le dossier correspondant au patient
       final record = records.firstWhere(
         (r) => r['patient_id']?.toString() == widget.patient.id,
         orElse: () => null,
@@ -44,7 +40,7 @@ class _PatientRecordPageState extends State<PatientRecordPage> {
         });
       }
     } catch (e) {
-      print('Erreur chargement dossier: $e');
+      print('Error loading record: $e');
     } finally {
       setState(() => _isLoading = false);
     }
@@ -53,18 +49,21 @@ class _PatientRecordPageState extends State<PatientRecordPage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.grey.shade50,
+      backgroundColor: Color(0xFFF8FAFC),
       appBar: AppBar(
-        backgroundColor: Colors.white,
+        backgroundColor: Colors.white.withOpacity(0.95),
         elevation: 0,
         leading: IconButton(
           icon: Container(
-            padding: const EdgeInsets.all(8),
+            padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(
-              color: Colors.grey.shade100,
+              color: Colors.white.withOpacity(0.8),
               shape: BoxShape.circle,
+              border: Border.all(
+                color: Colors.white.withOpacity(0.3),
+              ),
             ),
-            child: const Icon(Icons.arrow_back_rounded, color: Colors.black),
+            child: const Icon(Icons.arrow_back_rounded, color: Color(0xFF4B5563)),
           ),
           onPressed: () => Navigator.pop(context),
         ),
@@ -73,20 +72,23 @@ class _PatientRecordPageState extends State<PatientRecordPage> {
           style: TextStyle(
             fontSize: 18,
             fontWeight: FontWeight.w700,
-            color: Colors.blue.shade900,
+            color: Color(0xFF374151),
           ),
         ),
         actions: [
           IconButton(
             icon: Container(
-              padding: const EdgeInsets.all(8),
+              padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: Colors.blue.shade50,
+                color: Colors.white.withOpacity(0.8),
                 shape: BoxShape.circle,
+                border: Border.all(
+                  color: Colors.white.withOpacity(0.3),
+                ),
               ),
               child: Icon(
                 Icons.add_rounded,
-                color: Colors.blue.shade700,
+                color: Color(0xFF6366F1),
                 size: 20,
               ),
             ),
@@ -96,14 +98,17 @@ class _PatientRecordPageState extends State<PatientRecordPage> {
           ),
           IconButton(
             icon: Container(
-              padding: const EdgeInsets.all(8),
+              padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: Colors.green.shade50,
+                color: Colors.white.withOpacity(0.8),
                 shape: BoxShape.circle,
+                border: Border.all(
+                  color: Colors.white.withOpacity(0.3),
+                ),
               ),
               child: Icon(
                 Icons.edit_rounded,
-                color: Colors.green.shade700,
+                color: Color(0xFF10B981),
                 size: 20,
               ),
             ),
@@ -114,460 +119,685 @@ class _PatientRecordPageState extends State<PatientRecordPage> {
         ],
       ),
       body: _isLoading
-          ? const Center(child: CircularProgressIndicator())
-          : SingleChildScrollView(
-              padding: const EdgeInsets.all(20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  // En-tête patient
-                  Container(
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(20),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withOpacity(0.05),
-                          blurRadius: 10,
-                          spreadRadius: 2,
-                        ),
-                      ],
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.all(24),
-                      child: Row(
-                        children: [
-                          Container(
-                            width: 70,
-                            height: 70,
-                            decoration: BoxDecoration(
-                              gradient: LinearGradient(
-                                colors: [
-                                  Colors.blue.shade700,
-                                  Colors.teal.shade500,
-                                ],
-                              ),
-                              shape: BoxShape.circle,
-                            ),
-                            child: Center(
-                              child: Text(
-                                _getInitials(widget.patient.fullName),
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontWeight: FontWeight.w800,
-                                  fontSize: 24,
-                                ),
-                              ),
-                            ),
-                          ),
-                          const SizedBox(width: 20),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  widget.patient.fullName,
-                                  style: TextStyle(
-                                    fontSize: 22,
-                                    fontWeight: FontWeight.w800,
-                                    color: Colors.blue.shade900,
-                                  ),
-                                ),
-                                const SizedBox(height: 4),
-                                if (widget.patient.dateOfBirth != null)
-                                  Text(
-                                    'Né(e) le: ${widget.patient.dateOfBirth}',
-                                    style: TextStyle(
-                                      color: Colors.grey.shade600,
-                                    ),
-                                  ),
-                                const SizedBox(height: 8),
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 12,
-                                    vertical: 6,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: Colors.blue.shade50,
-                                    borderRadius: BorderRadius.circular(8),
-                                  ),
-                                  child: Text(
-                                    widget.patient.uniqueCode,
-                                    style: TextStyle(
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w700,
-                                      color: Colors.blue.shade700,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 24),
-
-                  // Informations contact
-                  Container(
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(20),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withOpacity(0.05),
-                          blurRadius: 10,
-                          spreadRadius: 2,
-                        ),
-                      ],
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.all(24),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              Container(
-                                padding: const EdgeInsets.all(8),
-                                decoration: BoxDecoration(
-                                  color: Colors.grey.shade50,
-                                  shape: BoxShape.circle,
-                                ),
-                                child: Icon(
-                                  Icons.contact_phone_rounded,
-                                  color: Colors.blue.shade700,
-                                  size: 20,
-                                ),
-                              ),
-                              const SizedBox(width: 12),
-                              Text(
-                                'Informations de contact',
-                                style: TextStyle(
-                                  fontSize: 18,
-                                  fontWeight: FontWeight.w700,
-                                  color: Colors.blue.shade900,
-                                ),
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 20),
-                          if (widget.patient.phoneNumber != null)
-                            _contactInfoRow(
-                              Icons.phone_rounded,
-                              widget.patient.phoneNumber!,
-                            ),
-                          if (widget.patient.email != null)
-                            _contactInfoRow(
-                              Icons.email_rounded,
-                              widget.patient.email!,
-                            ),
-                          if (widget.patient.address != null)
-                            _contactInfoRow(
-                              Icons.home_rounded,
-                              widget.patient.address!,
-                            ),
-                          if (widget.patient.emergencyContact != null)
-                            _contactInfoRow(
-                              Icons.emergency_rounded,
-                              widget.patient.emergencyContact!,
-                              isEmergency: true,
-                            ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 24),
-
-                  // Dossier médical
-                  Container(
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(20),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withOpacity(0.05),
-                          blurRadius: 10,
-                          spreadRadius: 2,
-                        ),
-                      ],
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.all(24),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Row(
-                                children: [
-                                  Container(
-                                    padding: const EdgeInsets.all(8),
-                                    decoration: BoxDecoration(
-                                      color: Colors.red.shade50,
-                                      shape: BoxShape.circle,
-                                    ),
-                                    child: Icon(
-                                      Icons.medical_services_rounded,
-                                      color: Colors.red.shade700,
-                                      size: 20,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 12),
-                                  Text(
-                                    'Dossier médical',
-                                    style: TextStyle(
-                                      fontSize: 18,
-                                      fontWeight: FontWeight.w700,
-                                      color: Colors.blue.shade900,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              if (_medicalRecord != null)
-                                Container(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 12,
-                                    vertical: 6,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: Colors.green.shade50,
-                                    borderRadius: BorderRadius.circular(8),
-                                  ),
-                                  child: Text(
-                                    _medicalRecord!['record_code'] ?? 'Code inconnu',
-                                    style: TextStyle(
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w700,
-                                      color: Colors.green.shade700,
-                                    ),
-                                  ),
-                                ),
-                            ],
-                          ),
-                          const SizedBox(height: 20),
-
-                          if (_medicalRecord == null)
-                            Column(
-                              children: [
-                                Icon(
-                                  Icons.medical_information_rounded,
-                                  size: 60,
-                                  color: Colors.grey.shade300,
-                                ),
-                                const SizedBox(height: 16),
-                                Text(
-                                  'Aucun dossier médical trouvé',
-                                  style: TextStyle(
-                                    color: Colors.grey.shade600,
-                                  ),
-                                ),
-                                const SizedBox(height: 20),
-                                ElevatedButton(
-                                  onPressed: () {
-                                    // Créer un dossier médical
-                                  },
-                                  child: const Text('Créer un dossier médical'),
-                                ),
-                              ],
-                            )
-                          else
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                if (_medicalRecord!['blood_group'] != null)
-                                  _medicalInfoItem(
-                                    'Groupe sanguin',
-                                    _medicalRecord!['blood_group'],
-                                    Icons.bloodtype_rounded,
-                                    Colors.red,
-                                  ),
-                                if (_medicalRecord!['allergies'] != null)
-                                  _medicalInfoItem(
-                                    'Allergies',
-                                    _medicalRecord!['allergies'],
-                                    Icons.warning_amber_rounded,
-                                    Colors.orange,
-                                  ),
-                                if (_medicalRecord!['chronic_diseases'] != null)
-                                  _medicalInfoItem(
-                                    'Maladies chroniques',
-                                    _medicalRecord!['chronic_diseases'],
-                                    Icons.health_and_safety_rounded,
-                                    Colors.purple,
-                                  ),
-                                if (_medicalRecord!['current_medications'] != null)
-                                  _medicalInfoItem(
-                                    'Traitements en cours',
-                                    _medicalRecord!['current_medications'],
-                                    Icons.medication_rounded,
-                                    Colors.teal,
-                                  ),
-                              ],
-                            ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 24),
-
-                  // Consultations
-                  Container(
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(20),
-                      boxShadow: [
-                        BoxShadow(
-                          color: Colors.black.withOpacity(0.05),
-                          blurRadius: 10,
-                          spreadRadius: 2,
-                        ),
-                      ],
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.all(24),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Row(
-                                children: [
-                                  Container(
-                                    padding: const EdgeInsets.all(8),
-                                    decoration: BoxDecoration(
-                                      color: Colors.purple.shade50,
-                                      shape: BoxShape.circle,
-                                    ),
-                                    child: Icon(
-                                      Icons.history_rounded,
-                                      color: Colors.purple.shade700,
-                                      size: 20,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 12),
-                                  Text(
-                                    'Consultations',
-                                    style: TextStyle(
-                                      fontSize: 18,
-                                      fontWeight: FontWeight.w700,
-                                      color: Colors.blue.shade900,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                              IconButton(
-                                icon: Icon(
-                                  Icons.add_circle_rounded,
-                                  color: Colors.blue.shade700,
-                                ),
-                                onPressed: () {
-                                  _showAddConsultationDialog();
-                                },
-                              ),
-                            ],
-                          ),
-                          const SizedBox(height: 20),
-
-                          if (_consultations.isEmpty)
-                            Column(
-                              children: [
-                                Icon(
-                                  Icons.event_note_rounded,
-                                  size: 60,
-                                  color: Colors.grey.shade300,
-                                ),
-                                const SizedBox(height: 16),
-                                Text(
-                                  'Aucune consultation enregistrée',
-                                  style: TextStyle(
-                                    color: Colors.grey.shade600,
-                                  ),
-                                ),
-                                const SizedBox(height: 20),
-                                ElevatedButton(
-                                  onPressed: () {
-                                    _showAddConsultationDialog();
-                                  },
-                                  child: const Text('Ajouter une consultation'),
-                                ),
-                              ],
-                            )
-                          else
-                            Column(
-                              children: _consultations.map((consultation) {
-                                return Container(
-                                  margin: const EdgeInsets.only(bottom: 12),
-                                  padding: const EdgeInsets.all(16),
-                                  decoration: BoxDecoration(
-                                    color: Colors.grey.shade50,
-                                    borderRadius: BorderRadius.circular(12),
-                                  ),
-                                  child: Row(
-                                    children: [
-                                      Container(
-                                        padding: const EdgeInsets.all(12),
-                                        decoration: BoxDecoration(
-                                          color: Colors.blue.shade100,
-                                          borderRadius: BorderRadius.circular(8),
-                                        ),
-                                        child: Icon(
-                                          Icons.calendar_today_rounded,
-                                          color: Colors.blue.shade700,
-                                        ),
-                                      ),
-                                      const SizedBox(width: 16),
-                                      Expanded(
-                                        child: Column(
-                                          crossAxisAlignment: CrossAxisAlignment.start,
-                                          children: [
-                                            Text(
-                                              consultation['consultation_date'] ?? 'Date inconnue',
-                                              style: TextStyle(
-                                                fontWeight: FontWeight.w700,
-                                                color: Colors.blue.shade900,
-                                              ),
-                                            ),
-                                            const SizedBox(height: 4),
-                                            if (consultation['diagnosis'] != null)
-                                              Text(
-                                                consultation['diagnosis']!,
-                                                style: TextStyle(
-                                                  color: Colors.grey.shade700,
-                                                ),
-                                                maxLines: 2,
-                                                overflow: TextOverflow.ellipsis,
-                                              ),
-                                          ],
-                                        ),
-                                      ),
-                                      IconButton(
-                                        icon: Icon(
-                                          Icons.arrow_forward_ios_rounded,
-                                          size: 16,
-                                          color: Colors.grey.shade600,
-                                        ),
-                                        onPressed: () {
-                                          // Voir détails consultation
-                                        },
-                                      ),
-                                    ],
-                                  ),
-                                );
-                              }).toList(),
-                            ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 40),
-                ],
+          ? Center(
+              child: CircularProgressIndicator(
+                color: Color(0xFF6366F1),
               ),
+            )
+          : Stack(
+              children: [
+                // Background elements
+                ..._buildBackgroundElements(),
+                
+                SingleChildScrollView(
+                  padding: const EdgeInsets.all(20),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      // Patient header
+                      _buildPatientHeader(),
+                      const SizedBox(height: 24),
+
+                      // Contact information
+                      _buildContactInfo(),
+                      const SizedBox(height: 24),
+
+                      // Medical record
+                      _buildMedicalRecordInfo(),
+                      const SizedBox(height: 24),
+
+                      // Consultations
+                      _buildConsultationsSection(),
+                      const SizedBox(height: 40),
+                    ],
+                  ),
+                ),
+              ],
             ),
     );
+  }
+
+  Widget _buildPatientHeader() {
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(24),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.15),
+            blurRadius: 30,
+            spreadRadius: 5,
+          ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(24),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+          child: Container(
+            decoration: BoxDecoration(
+              color: Colors.white.withOpacity(0.7),
+              borderRadius: BorderRadius.circular(24),
+              border: Border.all(
+                color: Colors.white.withOpacity(0.3),
+                width: 1,
+              ),
+            ),
+            padding: const EdgeInsets.all(24),
+            child: Row(
+              children: [
+                Container(
+                  width: 70,
+                  height: 70,
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: [
+                        Color(0xFF6366F1).withOpacity(0.9),
+                        Color(0xFFEC4899).withOpacity(0.9),
+                      ],
+                    ),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Center(
+                    child: Text(
+                      _getInitials(widget.patient.fullName),
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.w800,
+                        fontSize: 24,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 20),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        widget.patient.fullName,
+                        style: TextStyle(
+                          fontSize: 22,
+                          fontWeight: FontWeight.w800,
+                          color: Color(0xFF374151),
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      if (widget.patient.dateOfBirth != null)
+                        Text(
+                          'Born: ${widget.patient.dateOfBirth}',
+                          style: TextStyle(
+                            color: Color(0xFF6B7280),
+                          ),
+                        ),
+                      const SizedBox(height: 8),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 6,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Color(0xFF6366F1).withOpacity(0.1),
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(
+                            color: Color(0xFF6366F1).withOpacity(0.2),
+                          ),
+                        ),
+                        child: Text(
+                          widget.patient.uniqueCode,
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                            color: Color(0xFF6366F1),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildContactInfo() {
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(24),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.1),
+            blurRadius: 30,
+            spreadRadius: 5,
+          ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(24),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+          child: Container(
+            decoration: BoxDecoration(
+              color: Colors.white.withOpacity(0.7),
+              borderRadius: BorderRadius.circular(24),
+              border: Border.all(
+                color: Colors.white.withOpacity(0.3),
+                width: 1,
+              ),
+            ),
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(10),
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          colors: [
+                            Color(0xFF3B82F6),
+                            Color(0xFF1D4ED8),
+                          ],
+                        ),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        Icons.contact_phone_rounded,
+                        color: Colors.white,
+                        size: 20,
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    Text(
+                      'Contact Information',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w700,
+                        color: Color(0xFF374151),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 20),
+                if (widget.patient.phoneNumber != null)
+                  _contactInfoRow(
+                    Icons.phone_rounded,
+                    widget.patient.phoneNumber!,
+                  ),
+                if (widget.patient.email != null)
+                  _contactInfoRow(
+                    Icons.email_rounded,
+                    widget.patient.email!,
+                  ),
+                if (widget.patient.address != null)
+                  _contactInfoRow(
+                    Icons.home_rounded,
+                    widget.patient.address!,
+                  ),
+                if (widget.patient.emergencyContact != null)
+                  _contactInfoRow(
+                    Icons.emergency_rounded,
+                    widget.patient.emergencyContact!,
+                    isEmergency: true,
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildMedicalRecordInfo() {
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(24),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.1),
+            blurRadius: 30,
+            spreadRadius: 5,
+          ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(24),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+          child: Container(
+            decoration: BoxDecoration(
+              color: Colors.white.withOpacity(0.7),
+              borderRadius: BorderRadius.circular(24),
+              border: Border.all(
+                color: Colors.white.withOpacity(0.3),
+                width: 1,
+              ),
+            ),
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(10),
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              colors: [
+                                Color(0xFFEF4444),
+                                Color(0xFFDC2626),
+                              ],
+                            ),
+                            shape: BoxShape.circle,
+                          ),
+                          child: Icon(
+                            Icons.medical_services_rounded,
+                            color: Colors.white,
+                            size: 20,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Text(
+                          'Medical Record',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w700,
+                            color: Color(0xFF374151),
+                          ),
+                        ),
+                      ],
+                    ),
+                    if (_medicalRecord != null)
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 6,
+                        ),
+                        decoration: BoxDecoration(
+                          color: Color(0xFF10B981).withOpacity(0.1),
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(
+                            color: Color(0xFF10B981).withOpacity(0.2),
+                          ),
+                        ),
+                        child: Text(
+                          _medicalRecord!['record_code'] ?? 'Unknown code',
+                          style: TextStyle(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w700,
+                            color: Color(0xFF10B981),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: 20),
+
+                if (_medicalRecord == null)
+                  Column(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(20),
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            colors: [
+                              Color(0xFFF3F4F6).withOpacity(0.5),
+                              Color(0xFFE5E7EB).withOpacity(0.5),
+                            ],
+                          ),
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(
+                          Icons.medical_information_rounded,
+                          size: 60,
+                          color: Color(0xFF9CA3AF),
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      Text(
+                        'No medical record found',
+                        style: TextStyle(
+                          color: Color(0xFF6B7280),
+                        ),
+                      ),
+                      const SizedBox(height: 20),
+                      ElevatedButton(
+                        onPressed: () {
+                          // Create medical record
+                        },
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Color(0xFF6366F1),
+                          foregroundColor: Colors.white,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                        child: const Text('Create Medical Record'),
+                      ),
+                    ],
+                  )
+                else
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (_medicalRecord!['blood_group'] != null)
+                        _medicalInfoItem(
+                          'Blood Group',
+                          _medicalRecord!['blood_group'],
+                          Icons.bloodtype_rounded,
+                          Color(0xFFEF4444),
+                        ),
+                      if (_medicalRecord!['allergies'] != null)
+                        _medicalInfoItem(
+                          'Allergies',
+                          _medicalRecord!['allergies'],
+                          Icons.warning_amber_rounded,
+                          Color(0xFFF59E0B),
+                        ),
+                      if (_medicalRecord!['chronic_diseases'] != null)
+                        _medicalInfoItem(
+                          'Chronic Diseases',
+                          _medicalRecord!['chronic_diseases'],
+                          Icons.health_and_safety_rounded,
+                          Color(0xFF8B5CF6),
+                        ),
+                      if (_medicalRecord!['current_medications'] != null)
+                        _medicalInfoItem(
+                          'Current Medications',
+                          _medicalRecord!['current_medications'],
+                          Icons.medication_rounded,
+                          Color(0xFF10B981),
+                        ),
+                    ],
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildConsultationsSection() {
+    return Container(
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(24),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.1),
+            blurRadius: 30,
+            spreadRadius: 5,
+          ),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(24),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 10, sigmaY: 10),
+          child: Container(
+            decoration: BoxDecoration(
+              color: Colors.white.withOpacity(0.7),
+              borderRadius: BorderRadius.circular(24),
+              border: Border.all(
+                color: Colors.white.withOpacity(0.3),
+                width: 1,
+              ),
+            ),
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Row(
+                      children: [
+                        Container(
+                          padding: const EdgeInsets.all(10),
+                          decoration: BoxDecoration(
+                            gradient: LinearGradient(
+                              colors: [
+                                Color(0xFF8B5CF6),
+                                Color(0xFF7C3AED),
+                              ],
+                            ),
+                            shape: BoxShape.circle,
+                          ),
+                          child: Icon(
+                            Icons.history_rounded,
+                            color: Colors.white,
+                            size: 20,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Text(
+                          'Consultations',
+                          style: TextStyle(
+                            fontSize: 18,
+                            fontWeight: FontWeight.w700,
+                            color: Color(0xFF374151),
+                          ),
+                        ),
+                      ],
+                    ),
+                    IconButton(
+                      icon: Container(
+                        padding: const EdgeInsets.all(8),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withOpacity(0.8),
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: Colors.white.withOpacity(0.3),
+                          ),
+                        ),
+                        child: Icon(
+                          Icons.add_circle_rounded,
+                          color: Color(0xFF6366F1),
+                        ),
+                      ),
+                      onPressed: () {
+                        _showAddConsultationDialog();
+                      },
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 20),
+
+                if (_consultations.isEmpty)
+                  Column(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(20),
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            colors: [
+                              Color(0xFFF3F4F6).withOpacity(0.5),
+                              Color(0xFFE5E7EB).withOpacity(0.5),
+                            ],
+                          ),
+                          shape: BoxShape.circle,
+                        ),
+                        child: Icon(
+                          Icons.event_note_rounded,
+                          size: 60,
+                          color: Color(0xFF9CA3AF),
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      Text(
+                        'No consultations recorded',
+                        style: TextStyle(
+                          color: Color(0xFF6B7280),
+                        ),
+                      ),
+                      const SizedBox(height: 20),
+                      ElevatedButton(
+                        onPressed: () {
+                          _showAddConsultationDialog();
+                        },
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: Color(0xFF6366F1),
+                          foregroundColor: Colors.white,
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                        child: const Text('Add Consultation'),
+                      ),
+                    ],
+                  )
+                else
+                  Column(
+                    children: _consultations.map((consultation) {
+                      return Container(
+                        margin: const EdgeInsets.only(bottom: 12),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(16),
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withOpacity(0.05),
+                              blurRadius: 10,
+                              spreadRadius: 2,
+                            ),
+                          ],
+                        ),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(16),
+                          child: BackdropFilter(
+                            filter: ImageFilter.blur(sigmaX: 5, sigmaY: 5),
+                            child: Container(
+                              decoration: BoxDecoration(
+                                color: Colors.white.withOpacity(0.5),
+                                borderRadius: BorderRadius.circular(16),
+                                border: Border.all(
+                                  color: Colors.white.withOpacity(0.2),
+                                ),
+                              ),
+                              child: Padding(
+                                padding: const EdgeInsets.all(16),
+                                child: Row(
+                                  children: [
+                                    Container(
+                                      padding: const EdgeInsets.all(12),
+                                      decoration: BoxDecoration(
+                                        gradient: LinearGradient(
+                                          colors: [
+                                            Color(0xFF6366F1).withOpacity(0.1),
+                                            Color(0xFFEC4899).withOpacity(0.1),
+                                          ],
+                                        ),
+                                        borderRadius: BorderRadius.circular(8),
+                                      ),
+                                      child: Icon(
+                                        Icons.calendar_today_rounded,
+                                        color: Color(0xFF6366F1),
+                                      ),
+                                    ),
+                                    const SizedBox(width: 16),
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment: CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            consultation['consultation_date'] ?? 'Unknown date',
+                                            style: TextStyle(
+                                              fontWeight: FontWeight.w700,
+                                              color: Color(0xFF374151),
+                                            ),
+                                          ),
+                                          const SizedBox(height: 4),
+                                          if (consultation['diagnosis'] != null)
+                                            Text(
+                                              consultation['diagnosis']!,
+                                              style: TextStyle(
+                                                color: Color(0xFF6B7280),
+                                              ),
+                                              maxLines: 2,
+                                              overflow: TextOverflow.ellipsis,
+                                            ),
+                                        ],
+                                      ),
+                                    ),
+                                    IconButton(
+                                      icon: Container(
+                                        padding: const EdgeInsets.all(8),
+                                        decoration: BoxDecoration(
+                                          color: Colors.white.withOpacity(0.8),
+                                          shape: BoxShape.circle,
+                                          border: Border.all(
+                                            color: Colors.white.withOpacity(0.3),
+                                          ),
+                                        ),
+                                        child: Icon(
+                                          Icons.arrow_forward_ios_rounded,
+                                          size: 16,
+                                          color: Color(0xFF9CA3AF),
+                                        ),
+                                      ),
+                                      onPressed: () {
+                                        // View consultation details
+                                      },
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      );
+                    }).toList(),
+                  ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  List<Widget> _buildBackgroundElements() {
+    return [
+      Positioned(
+        top: 100,
+        right: -50,
+        child: Container(
+          width: 150,
+          height: 150,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            gradient: RadialGradient(
+              colors: [
+                Color(0xFFEC4899).withOpacity(0.1),
+                Colors.transparent,
+              ],
+            ),
+          ),
+        ),
+      ),
+      Positioned(
+        bottom: 50,
+        left: -50,
+        child: Container(
+          width: 200,
+          height: 200,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            gradient: RadialGradient(
+              colors: [
+                Color(0xFF6366F1).withOpacity(0.1),
+                Colors.transparent,
+              ],
+            ),
+          ),
+        ),
+      ),
+    ];
   }
 
   String _getInitials(String fullName) {
@@ -583,10 +813,19 @@ class _PatientRecordPageState extends State<PatientRecordPage> {
       margin: const EdgeInsets.only(bottom: 12),
       child: Row(
         children: [
-          Icon(
-            icon,
-            color: isEmergency ? Colors.red.shade700 : Colors.grey.shade600,
-            size: 20,
+          Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: isEmergency 
+                  ? Color(0xFFEF4444).withOpacity(0.1)
+                  : Color(0xFFF3F4F6).withOpacity(0.5),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(
+              icon,
+              color: isEmergency ? Color(0xFFEF4444) : Color(0xFF6B7280),
+              size: 20,
+            ),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -594,7 +833,7 @@ class _PatientRecordPageState extends State<PatientRecordPage> {
               text,
               style: TextStyle(
                 fontSize: 16,
-                color: isEmergency ? Colors.red.shade700 : Colors.grey.shade800,
+                color: isEmergency ? Color(0xFFEF4444) : Color(0xFF374151),
                 fontWeight: isEmergency ? FontWeight.w600 : FontWeight.w400,
               ),
             ),
@@ -603,15 +842,18 @@ class _PatientRecordPageState extends State<PatientRecordPage> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
               decoration: BoxDecoration(
-                color: Colors.red.shade50,
+                color: Color(0xFFEF4444).withOpacity(0.1),
                 borderRadius: BorderRadius.circular(6),
+                border: Border.all(
+                  color: Color(0xFFEF4444).withOpacity(0.2),
+                ),
               ),
               child: Text(
-                'URGENCE',
+                'EMERGENCY',
                 style: TextStyle(
                   fontSize: 10,
                   fontWeight: FontWeight.w700,
-                  color: Colors.red.shade700,
+                  color: Color(0xFFEF4444),
                 ),
               ),
             ),
@@ -648,7 +890,7 @@ class _PatientRecordPageState extends State<PatientRecordPage> {
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
-                    color: Colors.grey.shade700,
+                    color: Color(0xFF6B7280),
                   ),
                 ),
                 const SizedBox(height: 4),
@@ -656,7 +898,7 @@ class _PatientRecordPageState extends State<PatientRecordPage> {
                   value,
                   style: TextStyle(
                     fontSize: 16,
-                    color: Colors.grey.shade900,
+                    color: Color(0xFF374151),
                   ),
                 ),
               ],
@@ -670,28 +912,121 @@ class _PatientRecordPageState extends State<PatientRecordPage> {
   void _showAddConsultationDialog() {
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Nouvelle consultation'),
-        content: const Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text('Ajouter une consultation'),
-            // TODO: Formulaire de consultation
-          ],
+      builder: (context) => Dialog(
+        backgroundColor: Colors.transparent,
+        insetPadding: const EdgeInsets.all(20),
+        child: Container(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(28),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.2),
+                blurRadius: 40,
+                spreadRadius: 10,
+              ),
+            ],
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(28),
+            child: BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+              child: Container(
+                decoration: BoxDecoration(
+                  color: Colors.white.withOpacity(0.9),
+                  borderRadius: BorderRadius.circular(28),
+                  border: Border.all(
+                    color: Colors.white.withOpacity(0.3),
+                    width: 1,
+                  ),
+                ),
+                padding: const EdgeInsets.all(32),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          colors: [
+                            Color(0xFF6366F1).withOpacity(0.1),
+                            Color(0xFFEC4899).withOpacity(0.1),
+                          ],
+                        ),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        Icons.add_rounded,
+                        size: 48,
+                        color: Color(0xFF6366F1),
+                      ),
+                    ),
+                    const SizedBox(height: 24),
+                    Text(
+                      'New Consultation',
+                      style: TextStyle(
+                        fontSize: 24,
+                        fontWeight: FontWeight.w800,
+                        color: Color(0xFF374151),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    Text(
+                      'Add a new consultation for ${widget.patient.fullName}',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 16,
+                        color: Color(0xFF6B7280),
+                      ),
+                    ),
+                    const SizedBox(height: 24),
+                    // TODO: Add consultation form here
+                    const SizedBox(height: 24),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: TextButton(
+                            onPressed: () => Navigator.pop(context),
+                            style: TextButton.styleFrom(
+                              padding: const EdgeInsets.symmetric(vertical: 16),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                            ),
+                            child: Text(
+                              'Cancel',
+                              style: TextStyle(
+                                color: Color(0xFF6B7280),
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: ElevatedButton(
+                            onPressed: () {
+                              // TODO: Save consultation
+                              Navigator.pop(context);
+                            },
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: Color(0xFF6366F1),
+                              foregroundColor: Colors.white,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              padding: const EdgeInsets.symmetric(vertical: 16),
+                            ),
+                            child: const Text('Add'),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Annuler'),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              // TODO: Sauvegarder consultation
-              Navigator.pop(context);
-            },
-            child: const Text('Ajouter'),
-          ),
-        ],
       ),
     );
   }
@@ -699,28 +1034,121 @@ class _PatientRecordPageState extends State<PatientRecordPage> {
   void _showEditPatientDialog() {
     showDialog(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Modifier patient'),
-        content: const Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Text('Modifier les informations du patient'),
-            // TODO: Formulaire d'édition
-          ],
+      builder: (context) => Dialog(
+        backgroundColor: Colors.transparent,
+        insetPadding: const EdgeInsets.all(20),
+        child: Container(
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(28),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.2),
+                blurRadius: 40,
+                spreadRadius: 10,
+              ),
+            ],
+          ),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(28),
+            child: BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 20, sigmaY: 20),
+              child: Container(
+                decoration: BoxDecoration(
+                  color: Colors.white.withOpacity(0.9),
+                  borderRadius: BorderRadius.circular(28),
+                  border: Border.all(
+                    color: Colors.white.withOpacity(0.3),
+                    width: 1,
+                  ),
+                ),
+                padding: const EdgeInsets.all(32),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        gradient: LinearGradient(
+                          colors: [
+                            Color(0xFF10B981).withOpacity(0.1),
+                            Color(0xFF059669).withOpacity(0.1),
+                          ],
+                        ),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Icon(
+                        Icons.edit_rounded,
+                        size: 48,
+                        color: Color(0xFF10B981),
+                      ),
+                    ),
+                    const SizedBox(height: 24),
+                    Text(
+                      'Edit Patient',
+                      style: TextStyle(
+                        fontSize: 24,
+                        fontWeight: FontWeight.w800,
+                        color: Color(0xFF374151),
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    Text(
+                      'Edit information for ${widget.patient.fullName}',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 16,
+                        color: Color(0xFF6B7280),
+                      ),
+                    ),
+                    const SizedBox(height: 24),
+                    // TODO: Add edit form here
+                    const SizedBox(height: 24),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: TextButton(
+                            onPressed: () => Navigator.pop(context),
+                            style: TextButton.styleFrom(
+                              padding: const EdgeInsets.symmetric(vertical: 16),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                            ),
+                            child: Text(
+                              'Cancel',
+                              style: TextStyle(
+                                color: Color(0xFF6B7280),
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: ElevatedButton(
+                            onPressed: () {
+                              // TODO: Save changes
+                              Navigator.pop(context);
+                            },
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: Color(0xFF10B981),
+                              foregroundColor: Colors.white,
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              padding: const EdgeInsets.symmetric(vertical: 16),
+                            ),
+                            child: const Text('Save'),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
         ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Annuler'),
-          ),
-          ElevatedButton(
-            onPressed: () {
-              // TODO: Sauvegarder modifications
-              Navigator.pop(context);
-            },
-            child: const Text('Sauvegarder'),
-          ),
-        ],
       ),
     );
   }

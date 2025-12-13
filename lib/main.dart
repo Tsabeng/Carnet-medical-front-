@@ -29,14 +29,39 @@ class MediCareApp extends StatelessWidget {
       ],
       child: MaterialApp(
         title: 'MediCare Pro',
+        // theme: ThemeData(
+        //   useMaterial3: true,
+        //   colorScheme: ColorScheme.fromSeed(
+        //     seedColor: const Color(0xFF1A73E8),
+        //     brightness: Brightness.light,
+        //   ),
+        //   fontFamily: 'Inter',
+        // ),
         theme: ThemeData(
-          useMaterial3: true,
-          colorScheme: ColorScheme.fromSeed(
-            seedColor: const Color(0xFF1A73E8),
-            brightness: Brightness.light,
-          ),
-          fontFamily: 'Inter',
-        ),
+  primaryColor: Color(0xFF6366F1),
+  primaryColorDark: Color(0xFF4F46E5),
+  primaryColorLight: Color(0xFFA5B4FC),
+  scaffoldBackgroundColor: Color(0xFFF8FAFC),
+  fontFamily: 'Inter',
+  colorScheme: ColorScheme.fromSwatch(
+    primarySwatch: Colors.indigo,
+    accentColor: Color(0xFFEC4899),
+  ),
+  appBarTheme: AppBarTheme(
+    backgroundColor: Colors.white.withOpacity(0.95),
+    elevation: 0,
+    iconTheme: IconThemeData(color: Color(0xFF4B5563)),
+  ),
+  inputDecorationTheme: InputDecorationTheme(
+    filled: true,
+    fillColor: Colors.white.withOpacity(0.9),
+    border: OutlineInputBorder(
+      borderRadius: BorderRadius.circular(16),
+      borderSide: BorderSide.none,
+    ),
+    contentPadding: EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+  ),
+),
         debugShowCheckedModeBanner: false,
         initialRoute: '/',
         routes: {

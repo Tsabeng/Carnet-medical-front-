@@ -72,7 +72,7 @@ class _LoginPageState extends State<LoginPage> {
                   const SizedBox(height: 40),
                   
                   Text(
-                    '© 2024 MediGlass Pro',
+                    '© 2025 Topitoh. All rights reserved.',
                     style: TextStyle(
                       color: Color(0xFF9CA3AF),
                       fontSize: 12,
@@ -121,7 +121,7 @@ class _LoginPageState extends State<LoginPage> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Welcome Back',
+                      'Welcome to Topitoh',
                       style: TextStyle(
                         fontSize: 32,
                         fontWeight: FontWeight.w800,

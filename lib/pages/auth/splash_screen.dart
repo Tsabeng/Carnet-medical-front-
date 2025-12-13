@@ -97,7 +97,7 @@ class _SplashScreenState extends State<SplashScreen> {
                     ).createShader(bounds);
                   },
                   child: Text(
-                    'MediGlass',
+                    'Topitoh',
                     style: TextStyle(
                       fontSize: 42,
                       fontWeight: FontWeight.w800,
@@ -107,7 +107,7 @@ class _SplashScreenState extends State<SplashScreen> {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  'Glassmorphic Medical Records',
+                  'Medical Records',
                   style: TextStyle(
                     fontSize: 16,
                     color: Color(0xFF6B7280),

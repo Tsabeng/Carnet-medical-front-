@@ -106,7 +106,7 @@ class _DoctorRegisterPageState extends State<DoctorRegisterPage> {
                           ).createShader(bounds);
                         },
                         child: Text(
-                          'Join MediGlass',
+                          'Join Topitoh as a Doctor',
                           style: TextStyle(
                             fontSize: 32,
                             fontWeight: FontWeight.w800,
